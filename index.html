@@ -9,7 +9,6 @@
     --gold: #f6c453;
     --gold-light: #ffe6a7;
     --red: #e05a5a;
-    --snow: #ffffff;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -18,90 +17,84 @@
     height: 100%;
     overflow: hidden;
     font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
-    background: radial-gradient(120% 100% at 50% 0%, #1b2a5e 0%, #12163f 45%, #080b22 100%);
+    background: radial-gradient(120% 100% at 50% 0%, #14204a 0%, #0c1133 50%, #05071a 100%);
     color: #fff;
     -webkit-font-smoothing: antialiased;
     user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
   }
 
-  /* 背景闪烁的星星 */
-  .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
-  .star {
-    position: absolute;
-    background: #fff;
-    border-radius: 50%;
-    opacity: 0;
-    animation: twinkle 3s ease-in-out infinite;
+  /* 3D 粒子圣诞树画布 */
+  #tree {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    cursor: grab;
   }
-  @keyframes twinkle {
-    0%, 100% { opacity: 0; transform: scale(0.6); }
-    50% { opacity: 0.9; transform: scale(1); }
-  }
+  #tree:active { cursor: grabbing; }
 
   /* 雪花画布 */
-  #snow { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+  #snow {
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+  }
 
-  /* 主场景 */
+  /* 文字与交互层 */
   .scene {
-    position: relative;
+    position: fixed;
+    inset: 0;
     z-index: 3;
-    height: 100%;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    padding: 46px 24px 30px;
     text-align: center;
-    padding: 24px;
   }
 
+  .head { pointer-events: none; }
+
   .title {
-    font-size: clamp(34px, 9vw, 72px);
+    font-size: clamp(30px, 8vw, 60px);
     font-weight: 800;
-    letter-spacing: 0.06em;
-    background: linear-gradient(180deg, #fff 0%, #ffe6a7 55%, #f6c453 100%);
+    letter-spacing: 0.08em;
+    background: linear-gradient(180deg, #ffffff 0%, #ffe6a7 55%, #f6c453 100%);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 4px 18px rgba(246, 196, 83, 0.35));
+    filter: drop-shadow(0 4px 20px rgba(246, 196, 83, 0.4));
     animation: floaty 5s ease-in-out infinite;
   }
   @keyframes floaty {
     0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
+    50% { transform: translateY(-8px); }
   }
 
   .subtitle {
     margin-top: 10px;
-    font-size: clamp(15px, 4vw, 22px);
-    color: rgba(255, 255, 255, 0.85);
-    letter-spacing: 0.35em;
+    font-size: clamp(13px, 3.6vw, 18px);
+    color: rgba(255, 255, 255, 0.82);
+    letter-spacing: 0.4em;
     font-weight: 300;
   }
 
-  /* 圣诞树 */
-  .tree { position: relative; margin-top: 26px; width: 180px; height: 230px; }
-  .tree svg { width: 100%; height: 100%; overflow: visible; }
-  .light {
-    animation: blink 1.6s ease-in-out infinite;
-  }
-  .light:nth-child(odd) { animation-delay: 0s; }
-  .light:nth-child(even) { animation-delay: 0.8s; }
-  @keyframes blink {
-    0%, 100% { opacity: 0.25; }
-    50% { opacity: 1; }
-  }
+  .bottom { pointer-events: none; display: flex; flex-direction: column; align-items: center; }
 
-  /* 礼物盒 */
   .gift {
-    margin-top: 18px;
-    width: 92px;
-    height: 84px;
+    pointer-events: auto;
+    width: 86px;
+    height: 78px;
     cursor: pointer;
     transition: transform 0.25s ease;
     animation: gift-bounce 2.4s ease-in-out infinite;
   }
   .gift:hover { transform: scale(1.08); }
-  .gift:active { transform: scale(0.95); }
+  .gift:active { transform: scale(0.94); }
   @keyframes gift-bounce {
     0%, 100% { transform: translateY(0) rotate(0deg); }
     50% { transform: translateY(-8px) rotate(-2deg); }
@@ -109,10 +102,10 @@
   .gift svg { width: 100%; height: 100%; overflow: visible; }
 
   .hint {
-    margin-top: 16px;
-    font-size: 14px;
+    margin-top: 14px;
+    font-size: 13px;
     color: rgba(255, 255, 255, 0.6);
-    letter-spacing: 0.2em;
+    letter-spacing: 0.24em;
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse {
@@ -128,8 +121,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(4, 6, 18, 0.72);
+    background: rgba(3, 5, 14, 0.74);
     backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.4s ease;
@@ -138,22 +132,22 @@
 
   .card {
     width: min(88vw, 420px);
-    max-height: 80vh;
+    max-height: 82vh;
     overflow: auto;
-    background: linear-gradient(180deg, rgba(38, 44, 92, 0.98), rgba(20, 24, 58, 0.98));
+    background: linear-gradient(180deg, rgba(34, 40, 82, 0.98), rgba(16, 20, 46, 0.98));
     border: 1px solid rgba(255, 230, 167, 0.25);
     border-radius: 20px;
     padding: 34px 28px;
     text-align: center;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
     transform: translateY(24px) scale(0.96);
     transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .overlay.show .card { transform: translateY(0) scale(1); }
 
   .card .heart {
-    width: 56px;
-    height: 56px;
+    width: 52px;
+    height: 52px;
     margin: 0 auto 18px;
     animation: heartbeat 1.4s ease-in-out infinite;
   }
@@ -165,7 +159,7 @@
   }
 
   .card h2 {
-    font-size: 24px;
+    font-size: 23px;
     letter-spacing: 0.12em;
     color: var(--gold-light);
     margin-bottom: 18px;
@@ -194,61 +188,30 @@
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
   .card .close:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(246, 196, 83, 0.4); }
-
-  /* 底部署名 */
-  .foot {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 18px;
-    z-index: 3;
-    text-align: center;
-    font-size: 12px;
-    letter-spacing: 0.3em;
-    color: rgba(255, 255, 255, 0.35);
-  }
 </style>
 </head>
 <body>
-  <div class="stars" id="stars"></div>
+  <canvas id="tree"></canvas>
   <canvas id="snow"></canvas>
 
   <div class="scene">
-    <h1 class="title">Merry Christmas</h1>
-    <p class="subtitle">圣诞快乐 · 送给特别的你</p>
-
-    <div class="tree">
-      <svg viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg">
-        <!-- 树干 -->
-        <rect x="82" y="196" width="16" height="34" rx="4" fill="#6b4226"/>
-        <!-- 树冠三层 -->
-        <polygon points="90,10 40,92 140,92" fill="#1f6f4a"/>
-        <polygon points="90,44 28,130 152,130" fill="#238a5b"/>
-        <polygon points="90,82 16,172 164,172" fill="#2aa468"/>
-        <!-- 树顶星 -->
-        <polygon points="90,0 95,12 108,12 98,20 101,33 90,25 79,33 82,20 72,12 85,12" fill="#f6c453" class="light"/>
-        <!-- 装饰彩球 -->
-        <circle cx="60" cy="86" r="6" fill="#e05a5a" class="light"/>
-        <circle cx="120" cy="100" r="6" fill="#f6c453" class="light"/>
-        <circle cx="80" cy="126" r="6" fill="#7fd1ff" class="light"/>
-        <circle cx="120" cy="140" r="6" fill="#e05a5a" class="light"/>
-        <circle cx="52" cy="140" r="6" fill="#f6c453" class="light"/>
-        <circle cx="95" cy="164" r="6" fill="#ff9ad5" class="light"/>
-        <circle cx="140" cy="112" r="6" fill="#ff9ad5" class="light"/>
-      </svg>
+    <div class="head">
+      <h1 class="title">Merry Christmas</h1>
+      <p class="subtitle">圣诞快乐 · 送给特别的你</p>
     </div>
 
-    <div class="gift" id="gift" role="button" tabindex="0" aria-label="打开礼物">
-      <svg viewBox="0 0 92 84" xmlns="http://www.w3.org/2000/svg">
-        <rect x="6" y="30" width="80" height="48" rx="6" fill="#e05a5a"/>
-        <rect x="4" y="24" width="84" height="14" rx="5" fill="#c94444"/>
-        <rect x="42" y="24" width="8" height="54" fill="#f6c453"/>
-        <path d="M46 26 C38 14, 30 14, 26 22 C22 30, 34 34, 46 26 Z" fill="#f6c453"/>
-        <path d="M46 26 C54 14, 62 14, 66 22 C70 30, 58 34, 46 26 Z" fill="#ffe6a7"/>
-      </svg>
+    <div class="bottom">
+      <div class="gift" id="gift" role="button" tabindex="0" aria-label="打开礼物">
+        <svg viewBox="0 0 92 84" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="30" width="80" height="48" rx="6" fill="#e05a5a"/>
+          <rect x="4" y="24" width="84" height="14" rx="5" fill="#c94444"/>
+          <rect x="42" y="24" width="8" height="54" fill="#f6c453"/>
+          <path d="M46 26 C38 14, 30 14, 26 22 C22 30, 34 34, 46 26 Z" fill="#f6c453"/>
+          <path d="M46 26 C54 14, 62 14, 66 22 C70 30, 58 34, 46 26 Z" fill="#ffe6a7"/>
+        </svg>
+      </div>
+      <p class="hint">点一点礼物 · 拖动圣诞树可旋转</p>
     </div>
-
-    <p class="hint">点一点树下的小礼物</p>
   </div>
 
   <div class="overlay" id="overlay">
@@ -268,25 +231,177 @@
     </div>
   </div>
 
-  <div class="foot">MERRY CHRISTMAS</div>
-
   <script>
-    // 生成背景星星
     (function () {
-      var wrap = document.getElementById('stars');
-      var count = 70;
-      for (var i = 0; i < count; i++) {
-        var s = document.createElement('span');
-        s.className = 'star';
-        var size = Math.random() * 2.4 + 1;
-        s.style.width = size + 'px';
-        s.style.height = size + 'px';
-        s.style.left = Math.random() * 100 + '%';
-        s.style.top = Math.random() * 100 + '%';
-        s.style.animationDelay = (Math.random() * 3) + 's';
-        s.style.animationDuration = (2.5 + Math.random() * 3) + 's';
-        wrap.appendChild(s);
+      var canvas = document.getElementById('tree');
+      var ctx = canvas.getContext('2d');
+      var W, H, cx, cy, treeH, maxR, fov;
+      var tree = [];
+      var rotY = 0;
+      var autoRotate = true;
+      var dragging = false, lastX = 0;
+      var GOLDEN = 2.39996; // 黄金角，让粒子沿螺旋均匀分布
+
+      // 十六进制颜色转 RGB
+      function hexToRgb(h) {
+        h = h.replace('#', '');
+        return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
       }
+      // 两个颜色之间插值
+      function lerpColor(a, b, t) {
+        t = Math.min(1, Math.max(0, t));
+        var A = hexToRgb(a), B = hexToRgb(b);
+        var c = A.map(function (v, i) { return Math.round(v + (B[i] - v) * t); });
+        return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')';
+      }
+
+      // 生成 3D 粒子圣诞树
+      function buildTree() {
+        tree = [];
+
+        // 树身：沿圆锥螺旋分布，底部深绿 → 顶部亮绿
+        var bodyCount = 1400;
+        for (var i = 0; i < bodyCount; i++) {
+          var t = i / bodyCount;                              // 0 底部 → 1 顶部
+          var y = treeH / 2 - t * treeH;                      // 底部为正、顶部为负
+          var r = maxR * (1 - t) * (0.7 + Math.random() * 0.3);
+          var a = i * GOLDEN + Math.random() * 0.5;
+          tree.push({
+            x: r * Math.cos(a),
+            y: y + (Math.random() - 0.5) * 5,
+            z: r * Math.sin(a),
+            type: 'body',
+            size: 1.2 + Math.random() * 1.5,
+            color: lerpColor('#0c4d2f', '#43e08a', t * 0.9 + Math.random() * 0.2),
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // 装饰彩球：散布在树表面的彩色亮点
+        var decoColors = ['#ff5a6e', '#ffd54a', '#5ab8ff', '#ff8ad0', '#fff3b0', '#7cff6e'];
+        for (var d = 0; d < 90; d++) {
+          var dt = 0.04 + Math.random() * 0.92;
+          var dy = treeH / 2 - dt * treeH;
+          var dr = maxR * (1 - dt) * 0.78;
+          var da = Math.random() * Math.PI * 2;
+          tree.push({
+            x: dr * Math.cos(da),
+            y: dy,
+            z: dr * Math.sin(da),
+            type: 'deco',
+            size: 2.3 + Math.random() * 1.9,
+            color: decoColors[d % decoColors.length],
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // 树顶金星：聚成一团金色光晕
+        for (var s = 0; s < 60; s++) {
+          var sa = Math.random() * Math.PI * 2;
+          var sr = Math.random() * 12;
+          tree.push({
+            x: Math.cos(sa) * sr,
+            y: -treeH / 2 - 6 + Math.random() * 8,
+            z: Math.sin(sa) * sr,
+            type: 'star',
+            size: 2 + Math.random() * 2.6,
+            color: '#ffe08a',
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        // 树干：棕色圆柱
+        for (var k = 0; k < 50; k++) {
+          var ky = treeH / 2 + Math.random() * treeH * 0.12;
+          var ka = Math.random() * Math.PI * 2;
+          var kr = maxR * 0.07 * Math.random();
+          tree.push({
+            x: Math.cos(ka) * kr,
+            y: ky,
+            z: Math.sin(ka) * kr,
+            type: 'trunk',
+            size: 1.4 + Math.random() * 1.2,
+            color: '#7a4a2b',
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+      }
+
+      function resize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        cx = W / 2;
+        cy = H * 0.54;                       // 树中心略微偏下，给标题留空间
+        treeH = Math.min(W * 0.95, H * 0.55); // 树高随屏幕自适应
+        maxR = treeH * 0.32;
+        fov = treeH * 2.0;                    // 透视焦距
+        buildTree();
+      }
+
+      // 渲染一帧：3D 旋转 + 透视投影
+      function render(now) {
+        ctx.clearRect(0, 0, W, H);
+        var cos = Math.cos(rotY), sin = Math.sin(rotY);
+
+        for (var i = 0; i < tree.length; i++) {
+          var p = tree[i];
+          // 绕 Y 轴旋转
+          var x = p.x * cos + p.z * sin;
+          var z = -p.x * sin + p.z * cos;
+          // 透视投影
+          var persp = fov / (fov + z);
+          var sx = cx + x * persp;
+          var sy = cy + p.y * persp;
+          var size = p.size * persp;
+
+          // 装饰类粒子做呼吸闪烁
+          var tw = 1;
+          if (p.type !== 'body') {
+            tw = 0.55 + 0.45 * Math.sin(now * 0.004 + p.phase);
+          }
+
+          var alpha = Math.min(1, Math.max(0, 0.3 + 0.7 * persp)) * tw;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        if (autoRotate) rotY += 0.004;
+        requestAnimationFrame(render);
+      }
+
+      // 拖拽交互：手指/鼠标水平拖动控制旋转
+      canvas.addEventListener('pointerdown', function (e) {
+        dragging = true;
+        autoRotate = false;
+        lastX = e.clientX;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        rotY += (e.clientX - lastX) * 0.008;
+        lastX = e.clientX;
+      });
+      window.addEventListener('pointerup', function () {
+        dragging = false;
+        autoRotate = true;
+      });
+      window.addEventListener('pointercancel', function () {
+        dragging = false;
+        autoRotate = true;
+      });
+
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(render);
     })();
 
     // 雪花飘落
@@ -313,8 +428,7 @@
           phase: Math.random() * Math.PI * 2
         };
       }
-
-      for (var i = 0; i < 120; i++) flakes.push(makeFlake());
+      for (var i = 0; i < 110; i++) flakes.push(makeFlake());
 
       function tick() {
         ctx.clearRect(0, 0, W, H);
@@ -326,7 +440,7 @@
           if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,255,255,' + (0.4 + f.r / 4) + ')';
+          ctx.fillStyle = 'rgba(255,255,255,' + (0.35 + f.r / 4) + ')';
           ctx.fill();
         }
         requestAnimationFrame(tick);
