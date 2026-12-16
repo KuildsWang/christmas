@@ -195,6 +195,15 @@ footer > span:first-child{display:none!important}
 .top-actions{gap:12px}
 html,body{-webkit-tap-highlight-color:transparent}
 
+
+
+/* 手机版：只保留全屏欣赏体验，隐藏所有外围控件，仅保留场景、照片球与照片大图 */
+.topbar,.intro,.scene-caption,.control-panel,.shape-dock,footer,.upload-button,#photo-status,#save-mobile,#save-mobile-status{display:none!important}
+html,body{-webkit-tap-highlight-color:transparent;user-select:none}
+html:fullscreen #photo-dialog .photo-caption{display:flex!important}
+html:fullscreen #photo-dialog .photo-nav{display:flex!important}
+html:fullscreen #photo-dialog #close-photo{display:block!important}
+
 </style>
 </head>
 <body>
@@ -290,6 +299,75 @@ html,body{-webkit-tap-highlight-color:transparent}
   }
   var hint = document.getElementById('photo-pick-hint');
   if (hint) hint.textContent = '轻点照片球';
+})();
+</script>
+<script>
+(function(){
+  var RANDOM_SHAPES = ['tree', 'ring', 'heart'];
+  var PINCH_OUT_RATIO = 0.7;
+  var PINCH_IN_RATIO = 1.4;
+  var pinchStartDistance = 0;
+  var pinchSwitched = false;
+  var fullscreenTried = false;
+
+  function getCurrentShape() {
+    var btn = document.querySelector('.shape-dock button.selected');
+    return btn && btn.dataset ? btn.dataset.shape : 'tree';
+  }
+
+  function switchShape(name) {
+    var btn = document.querySelector('.shape-dock button[data-shape="' + name + '"]');
+    if (btn) btn.click();
+  }
+
+  function touchDistance(t1, t2) {
+    var dx = t1.clientX - t2.clientX;
+    var dy = t1.clientY - t2.clientY;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  function tryEnterFullscreen() {
+    if (fullscreenTried) return;
+    fullscreenTried = true;
+    try {
+      var el = document.documentElement;
+      var req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req && !document.fullscreenElement && !document.webkitFullscreenElement) {
+        var result = req.call(el);
+        if (result && typeof result.catch === 'function') result.catch(function(){});
+      }
+    } catch (err) {}
+  }
+
+  document.addEventListener('touchstart', function(e){
+    tryEnterFullscreen();
+    if (e.touches && e.touches.length === 2) {
+      pinchStartDistance = touchDistance(e.touches[0], e.touches[1]);
+      pinchSwitched = false;
+    } else {
+      pinchStartDistance = 0;
+    }
+  }, {capture: true, passive: true});
+
+  document.addEventListener('touchmove', function(e){
+    if (!pinchStartDistance || pinchSwitched || !e.touches || e.touches.length !== 2) return;
+    var ratio = touchDistance(e.touches[0], e.touches[1]) / pinchStartDistance;
+    var shape = getCurrentShape();
+    if (shape !== 'cloud' && ratio <= PINCH_OUT_RATIO) {
+      pinchSwitched = true;
+      switchShape('cloud');
+    } else if (shape === 'cloud' && ratio >= PINCH_IN_RATIO) {
+      pinchSwitched = true;
+      var picked = RANDOM_SHAPES[Math.floor(Math.random() * RANDOM_SHAPES.length)];
+      switchShape(picked);
+    }
+  }, {capture: true, passive: true});
+
+  document.addEventListener('touchend', function(e){
+    if (!e.touches || e.touches.length < 2) pinchStartDistance = 0;
+  }, {capture: true, passive: true});
+
+  document.addEventListener('pointerdown', tryEnterFullscreen, {capture: true, passive: true});
 })();
 </script>
 <script type="module">
