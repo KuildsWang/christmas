@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Merry Christmas</title>
+<style>
+  :root {
+    --gold: #f6c453;
+    --gold-light: #ffe6a7;
+    --red: #e05a5a;
+    --snow: #ffffff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+    background: radial-gradient(120% 100% at 50% 0%, #1b2a5e 0%, #12163f 45%, #080b22 100%);
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* 背景闪烁的星星 */
+  .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: scale(0.6); }
+    50% { opacity: 0.9; transform: scale(1); }
+  }
+
+  /* 雪花画布 */
+  #snow { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+
+  /* 主场景 */
+  .scene {
+    position: relative;
+    z-index: 3;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+  }
+
+  .title {
+    font-size: clamp(34px, 9vw, 72px);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    background: linear-gradient(180deg, #fff 0%, #ffe6a7 55%, #f6c453 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(246, 196, 83, 0.35));
+    animation: floaty 5s ease-in-out infinite;
+  }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+  }
+
+  .subtitle {
+    margin-top: 10px;
+    font-size: clamp(15px, 4vw, 22px);
+    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 0.35em;
+    font-weight: 300;
+  }
+
+  /* 圣诞树 */
+  .tree { position: relative; margin-top: 26px; width: 180px; height: 230px; }
+  .tree svg { width: 100%; height: 100%; overflow: visible; }
+  .light {
+    animation: blink 1.6s ease-in-out infinite;
+  }
+  .light:nth-child(odd) { animation-delay: 0s; }
+  .light:nth-child(even) { animation-delay: 0.8s; }
+  @keyframes blink {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+
+  /* 礼物盒 */
+  .gift {
+    margin-top: 18px;
+    width: 92px;
+    height: 84px;
+    cursor: pointer;
+    transition: transform 0.25s ease;
+    animation: gift-bounce 2.4s ease-in-out infinite;
+  }
+  .gift:hover { transform: scale(1.08); }
+  .gift:active { transform: scale(0.95); }
+  @keyframes gift-bounce {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(-2deg); }
+  }
+  .gift svg { width: 100%; height: 100%; overflow: visible; }
+
+  .hint {
+    margin-top: 16px;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.6);
+    letter-spacing: 0.2em;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+
+  /* 弹窗卡片 */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 6, 18, 0.72);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .overlay.show { opacity: 1; pointer-events: auto; }
+
+  .card {
+    width: min(88vw, 420px);
+    max-height: 80vh;
+    overflow: auto;
+    background: linear-gradient(180deg, rgba(38, 44, 92, 0.98), rgba(20, 24, 58, 0.98));
+    border: 1px solid rgba(255, 230, 167, 0.25);
+    border-radius: 20px;
+    padding: 34px 28px;
+    text-align: center;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.5);
+    transform: translateY(24px) scale(0.96);
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .overlay.show .card { transform: translateY(0) scale(1); }
+
+  .card .heart {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 18px;
+    animation: heartbeat 1.4s ease-in-out infinite;
+  }
+  @keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.15); }
+    40% { transform: scale(1); }
+    60% { transform: scale(1.12); }
+  }
+
+  .card h2 {
+    font-size: 24px;
+    letter-spacing: 0.12em;
+    color: var(--gold-light);
+    margin-bottom: 18px;
+  }
+  .card .msg {
+    font-size: 15px;
+    line-height: 2;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: 0.06em;
+    text-align: left;
+  }
+  .card .msg p { margin-bottom: 10px; }
+  .card .msg .accent { color: var(--gold-light); font-weight: 600; }
+
+  .card .close {
+    margin-top: 22px;
+    padding: 10px 26px;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: #1b1b3a;
+    background: linear-gradient(180deg, var(--gold-light), var(--gold));
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .card .close:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(246, 196, 83, 0.4); }
+
+  /* 底部署名 */
+  .foot {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 18px;
+    z-index: 3;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    color: rgba(255, 255, 255, 0.35);
+  }
+</style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+  <canvas id="snow"></canvas>
+
+  <div class="scene">
+    <h1 class="title">Merry Christmas</h1>
+    <p class="subtitle">圣诞快乐 · 送给特别的你</p>
+
+    <div class="tree">
+      <svg viewBox="0 0 180 230" xmlns="http://www.w3.org/2000/svg">
+        <!-- 树干 -->
+        <rect x="82" y="196" width="16" height="34" rx="4" fill="#6b4226"/>
+        <!-- 树冠三层 -->
+        <polygon points="90,10 40,92 140,92" fill="#1f6f4a"/>
+        <polygon points="90,44 28,130 152,130" fill="#238a5b"/>
+        <polygon points="90,82 16,172 164,172" fill="#2aa468"/>
+        <!-- 树顶星 -->
+        <polygon points="90,0 95,12 108,12 98,20 101,33 90,25 79,33 82,20 72,12 85,12" fill="#f6c453" class="light"/>
+        <!-- 装饰彩球 -->
+        <circle cx="60" cy="86" r="6" fill="#e05a5a" class="light"/>
+        <circle cx="120" cy="100" r="6" fill="#f6c453" class="light"/>
+        <circle cx="80" cy="126" r="6" fill="#7fd1ff" class="light"/>
+        <circle cx="120" cy="140" r="6" fill="#e05a5a" class="light"/>
+        <circle cx="52" cy="140" r="6" fill="#f6c453" class="light"/>
+        <circle cx="95" cy="164" r="6" fill="#ff9ad5" class="light"/>
+        <circle cx="140" cy="112" r="6" fill="#ff9ad5" class="light"/>
+      </svg>
+    </div>
+
+    <div class="gift" id="gift" role="button" tabindex="0" aria-label="打开礼物">
+      <svg viewBox="0 0 92 84" xmlns="http://www.w3.org/2000/svg">
+        <rect x="6" y="30" width="80" height="48" rx="6" fill="#e05a5a"/>
+        <rect x="4" y="24" width="84" height="14" rx="5" fill="#c94444"/>
+        <rect x="42" y="24" width="8" height="54" fill="#f6c453"/>
+        <path d="M46 26 C38 14, 30 14, 26 22 C22 30, 34 34, 46 26 Z" fill="#f6c453"/>
+        <path d="M46 26 C54 14, 62 14, 66 22 C70 30, 58 34, 46 26 Z" fill="#ffe6a7"/>
+      </svg>
+    </div>
+
+    <p class="hint">点一点树下的小礼物</p>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="card">
+      <svg class="heart" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg">
+        <path d="M28 48 C12 36 4 27 4 17 C4 9 10 4 17 4 C21 4 25 7 28 12 C31 7 35 4 39 4 C46 4 52 9 52 17 C52 27 44 36 28 48 Z" fill="#e05a5a"/>
+      </svg>
+      <h2>写给你的话</h2>
+      <div class="msg">
+        <p>圣诞快乐。</p>
+        <p>这一年最幸运的事，是遇见了你。</p>
+        <p>往后的每一个冬天，我都想陪在你身边，看雪花落下，数满天星光。</p>
+        <p>愿所有美好都如约而至，愿我们岁岁年年，平安喜乐。</p>
+        <p class="accent">我爱你。</p>
+      </div>
+      <button class="close" id="close">收 下 祝 福</button>
+    </div>
+  </div>
+
+  <div class="foot">MERRY CHRISTMAS</div>
+
+  <script>
+    // 生成背景星星
+    (function () {
+      var wrap = document.getElementById('stars');
+      var count = 70;
+      for (var i = 0; i < count; i++) {
+        var s = document.createElement('span');
+        s.className = 'star';
+        var size = Math.random() * 2.4 + 1;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.animationDelay = (Math.random() * 3) + 's';
+        s.style.animationDuration = (2.5 + Math.random() * 3) + 's';
+        wrap.appendChild(s);
+      }
+    })();
+
+    // 雪花飘落
+    (function () {
+      var canvas = document.getElementById('snow');
+      var ctx = canvas.getContext('2d');
+      var flakes = [];
+      var W, H;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function makeFlake() {
+        return {
+          x: Math.random() * W,
+          y: Math.random() * -H,
+          r: Math.random() * 2.6 + 1,
+          speed: Math.random() * 0.8 + 0.4,
+          drift: Math.random() * 0.6 - 0.3,
+          phase: Math.random() * Math.PI * 2
+        };
+      }
+
+      for (var i = 0; i < 120; i++) flakes.push(makeFlake());
+
+      function tick() {
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < flakes.length; i++) {
+          var f = flakes[i];
+          f.phase += 0.01;
+          f.y += f.speed;
+          f.x += f.drift + Math.sin(f.phase) * 0.4;
+          if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,' + (0.4 + f.r / 4) + ')';
+          ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      tick();
+    })();
+
+    // 礼物弹窗交互
+    (function () {
+      var gift = document.getElementById('gift');
+      var overlay = document.getElementById('overlay');
+      var close = document.getElementById('close');
+
+      function open() { overlay.classList.add('show'); }
+      function hide() { overlay.classList.remove('show'); }
+
+      gift.addEventListener('click', open);
+      gift.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+      close.addEventListener('click', hide);
+      overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) hide();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') hide();
+      });
+    })();
+  </script>
+</body>
+</html>
